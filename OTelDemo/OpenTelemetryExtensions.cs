@@ -11,9 +11,7 @@ namespace OTelDemo;
 public static class OpenTelemetryExtensions
 {
   private static readonly Action<ResourceBuilder> _ConfigureResource = r => r.AddService(serviceName: "web-app-1", serviceVersion: typeof(Program).Assembly.GetName()
-          .Version?.ToString()
-            ?? "unknown",
-      serviceInstanceId: Environment.MachineName);
+          .Version?.ToString() ?? "unknown", serviceInstanceId: Environment.MachineName);
 
   public static IServiceCollection AddOpenTelemetryObservability(this IServiceCollection services, IConfiguration configuration)
   {
@@ -50,8 +48,7 @@ public static class OpenTelemetryExtensions
 
   public static void AddOpenTelemetryLogging(this ILoggingBuilder builder, IConfiguration configuration)
   {
-    var logExporter = configuration.GetValue(
-      "UseLogExporter", defaultValue: "console")!.ToLowerInvariant();
+    var logExporter = configuration.GetValue("UseLogExporter", defaultValue: "console")!.ToLowerInvariant();
 
     builder.ClearProviders();
 
@@ -67,18 +64,14 @@ public static class OpenTelemetryExtensions
 
   private static void SetupTracingExporter(this TracerProviderBuilder builder, IConfiguration configuration)
   {
-    var tracingExporter = configuration.GetValue(
-      "UseTracingExporter", defaultValue: "console")!.ToLowerInvariant();
+    var tracingExporter = configuration.GetValue("UseTracingExporter", defaultValue: "console")!.ToLowerInvariant();
 
     switch (tracingExporter)
     {
       case "otlp":
         builder.AddOtlpExporter(otlpOptions =>
         {
-          otlpOptions.Endpoint = new Uri(
-            configuration.GetValue(
-            "Otlp:Endpoint",
-            defaultValue: " http://localhost:4317")!);
+          otlpOptions.Endpoint = new Uri(configuration.GetValue("Otlp:Endpoint", defaultValue: " http://localhost:4317")!);
         });
         break;
 
@@ -99,10 +92,7 @@ public static class OpenTelemetryExtensions
       case "otlp":
         builder.AddOtlpExporter(otlpOptions =>
         {
-          otlpOptions.Endpoint = new Uri(
-            configuration.GetValue(
-            "Otlp:Endpoint",
-            defaultValue: " http://localhost:4317")!);
+          otlpOptions.Endpoint = new Uri(configuration.GetValue("Otlp:Endpoint", defaultValue: " http://localhost:4317")!);
         });
         break;
 
@@ -124,11 +114,7 @@ public static class OpenTelemetryExtensions
       case "exponential":
         builder.AddView(instrument =>
         {
-          return instrument.GetType()
-            .GetGenericTypeDefinition() ==
-            typeof(Histogram<>)
-          ? new Base2ExponentialBucketHistogramConfiguration()
-          : null;
+          return instrument.GetType().GetGenericTypeDefinition() == typeof(Histogram<>) ? new Base2ExponentialBucketHistogramConfiguration() : null;
         });
         break;
 
@@ -145,10 +131,7 @@ public static class OpenTelemetryExtensions
       case "otlp":
         options.AddOtlpExporter(otlpOptions =>
         {
-          otlpOptions.Endpoint = new Uri(
-            configuration.GetValue(
-            "Otlp:Endpoint",
-            defaultValue: " http://localhost:4317")!);
+          otlpOptions.Endpoint = new Uri(configuration.GetValue("Otlp:Endpoint", defaultValue: " http://localhost:4317")!);
         });
         break;
 
